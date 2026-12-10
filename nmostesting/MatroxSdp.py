@@ -36,6 +36,12 @@ GENERAL_INTERLACED_SOURCE_FLAG = 1 << 46            # used to express interlaced
 GENERAL_NON_PACKED_CONSTRAINT_FLAG = 1 << 45        # set to 1 by default
 GENERAL_FRAME_ONLY_CONSTRAINT_FLAG = 1 << 44        # set to 1 if progressive_source_flag is 1, 0 otherwise
 
+# RFC 7798 section 7.1: "If the interop-constraints parameter is not present, the following MUST be inferred:
+# progressive_source_flag = 1, interlaced_source_flag = 0, non_packed_constraint_flag = 1,
+# frame_only_constraint_flag = 1, reserved_zero_44bits = 0", i.e. "B00000000000"
+H265_DEFAULT_INTEROP_CONSTRAINTS = "{:012X}".format(GENERAL_PROGRESSIVE_SOURCE_FLAG | GENERAL_NON_PACKED_CONSTRAINT_FLAG |
+                                                    GENERAL_FRAME_ONLY_CONSTRAINT_FLAG)
+
 GENERAL_MAX_12BIT_CONSTRAINT_FLAG = 1 << 43
 GENERAL_MAX_10BIT_CONSTRAINT_FLAG = 1 << 42
 GENERAL_MAX_8BIT_CONSTRAINT_FLAG = 1 << 41
@@ -2047,6 +2053,10 @@ def get_h264_profile_level_from_sdp(profile_level_id: str) -> Tuple[EnumId, Enum
     Raises:
         SdpError: If profile_level_id is invalid
     """
+    # Absent profile-level-id (empty from the parser): as check_sdp_rfc6184 does (RFC 6184 section 8.1)
+    if not profile_level_id:
+        profile_level_id = "42000A"  # Baseline, Level 1
+    
     try:
         # Parse as 24-bit hexadecimal value
         value = int(profile_level_id, 16)
@@ -2168,7 +2178,9 @@ def get_h265_profile_level_from_sdp(profile_space: uint8, profile_id: uint8, tie
         tier_flag: Tier flag (0=Main, 1=High)
         level_id: Level ID (30-255)
         profile_compatibility: Profile compatibility indicator (hex string)
-        interop_constraints: Interop constraints (48-bit hex string)
+        interop_constraints: Interop constraints (48-bit hex string); empty when the SDP has no
+            interop-constraints parameter, then the value RFC 7798 section 7.1 infers
+            (H265_DEFAULT_INTEROP_CONSTRAINTS), the default check_sdp_rfc7798 applies
         
     Returns:
         Tuple of (profile, level, progressive) as (EnumId, EnumId, bool)
@@ -2180,6 +2192,17 @@ def get_h265_profile_level_from_sdp(profile_space: uint8, profile_id: uint8, tie
     
     if profile_space != 0:
         raise SdpError("invalid profile_space value")
+    
+    # Absent profile-id and level-id (0 from the parser): as check_sdp_rfc7798 does (RFC 7798 section 7.1)
+    if profile_id == 0:
+        profile_id = 1  # default
+    
+    if level_id == 0:
+        level_id = 93  # default to level 3.1
+    
+    # An absent interop-constraints parameter is not an invalid one (RFC 7798 section 7.1)
+    if not interop_constraints:
+        interop_constraints = H265_DEFAULT_INTEROP_CONSTRAINTS
     
     # Parse interop constraints as 48-bit hex value
     try:

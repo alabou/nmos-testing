@@ -13,9 +13,9 @@
 # limitations under the License.
 
 try:
-    from .MatroxSdp import MediaDescriptor, MatroxSdpEnums
+    from .MatroxSdp import MediaDescriptor, MatroxSdpEnums, H265_DEFAULT_INTEROP_CONSTRAINTS
 except ImportError:
-    from MatroxSdp import MediaDescriptor, MatroxSdpEnums
+    from MatroxSdp import MediaDescriptor, MatroxSdpEnums, H265_DEFAULT_INTEROP_CONSTRAINTS
 
 class SdpCheckError(Exception):
     """Custom exception for SDP validation errors."""
@@ -280,7 +280,7 @@ def check_sdp_rfc7798(md: MediaDescriptor) -> None:
         md.h265_level_id = 93  # default to level 3.1
     
     if not md.h265_interop_constraints:
-        md.h265_interop_constraints = "B00000000000"
+        md.h265_interop_constraints = H265_DEFAULT_INTEROP_CONSTRAINTS  # RFC 7798 section 7.1
     else:
         try:
             int(md.h265_interop_constraints, 16)
