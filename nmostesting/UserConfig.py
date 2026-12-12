@@ -73,8 +73,8 @@ CONFIG.QUERY_API_PORT = int(os.environ.get('IPMX_REGISTRY_PORT', 8870))
 
 # CONFIG.IS11_REFERENCE_SENDER_CONNECTION_API_URL = "http://127.0.0.1:7051/x-nmos/connection/v1.1/"
 # CONFIG.IS11_REFERENCE_SENDER_NODE_API_URL = "http://127.0.0.1:7051/x-nmos/node/v1.3/"
-CONFIG.IS11_REFERENCE_SENDER_CONNECTION_API_URL = "http://25.30.10.120:5050/x-nmos/connection/v1.1/"
-CONFIG.IS11_REFERENCE_SENDER_NODE_API_URL = "http://25.30.10.120:5050/x-nmos/node/v1.3/"
+CONFIG.IS11_REFERENCE_SENDER_CONNECTION_API_URL = "http://25.30.10.124:5050/x-nmos/connection/v1.1/"
+CONFIG.IS11_REFERENCE_SENDER_NODE_API_URL = "http://25.30.10.124:5050/x-nmos/node/v1.3/"
 
 # The "any" value should work in most cases but in some scenarios the specific interface
 # IP address must be specified in order to join on the proper network interface.

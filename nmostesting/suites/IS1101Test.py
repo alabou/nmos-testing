@@ -17,6 +17,7 @@
 #       supports an alternate audio sampling rate and an alternate 
 #       video grain rate.
 
+from fractions import Fraction
 from functools import partial
 import time
 import re
@@ -527,7 +528,7 @@ class IS1101Test(GenericTest):
 
     def get_another_grain_rate(self, grain_rate):
         numerator = grain_rate["numerator"]
-        denominator = grain_rate["denominator"]
+        denominator = grain_rate.get("denominator", 1)
         if (numerator == 30 or numerator == 25) and denominator == 1:
             return {"numerator": numerator * 2, "denominator": 1}
         if (numerator == 60 or numerator == 50) and denominator == 1:
@@ -553,6 +554,13 @@ class IS1101Test(GenericTest):
         if numerator == 88200:
             return {"numerator": 44100}
         return "sample_rate not valid"
+
+    @staticmethod
+    def rates_differ(rate_a, rate_b):
+        # IS-04 rationals: "denominator" is optional and defaults to 1; anything else compares as is
+        def value(rate):
+            return Fraction(rate["numerator"], rate.get("denominator", 1)) if isinstance(rate, dict) else rate
+        return value(rate_a) != value(rate_b)
 
     def test_02_00(self, test):
         "Reset active constraints of all senders"
@@ -1096,7 +1104,7 @@ class IS1101Test(GenericTest):
             self.flow = self.is11_utils.get_flows(self.node_url, sender_flow_id)
 
             if (
-                self.flow_grain_rate[sender_id] != self.flow["grain_rate"]
+                self.rates_differ(self.flow_grain_rate[sender_id], self.flow["grain_rate"])
                 or self.flow_width[sender_id] != self.flow["frame_width"]
                 or self.flow_height[sender_id] != self.flow["frame_height"]
             ):
@@ -1230,7 +1238,7 @@ class IS1101Test(GenericTest):
                 return test.FAIL("The sender {} must have a flow".format(sender_id))
             self.flow = self.is11_utils.get_flows(self.node_url, sender_flow_id)
             flow_sample_rate = self.flow["sample_rate"]
-            if self.flow_sample_rate[sender_id] != flow_sample_rate:
+            if self.rates_differ(self.flow_sample_rate[sender_id], flow_sample_rate):
                 return test.FAIL("Different sample rate")
 
             valid, response = self.do_request(
@@ -1367,7 +1375,7 @@ class IS1101Test(GenericTest):
                         if self.flow["media_type"] != new_flow["media_type"]:
                             return test.FAIL("Different media_type")
                     if item == "urn:x-nmos:cap:format:grain_rate":
-                        if self.flow["grain_rate"] != new_flow["grain_rate"]:
+                        if self.rates_differ(self.flow["grain_rate"], new_flow["grain_rate"]):
                             return test.FAIL("Different grain_rate")
                     if item == "urn:x-nmos:cap:format:frame_width":
                         if self.flow["frame_width"] != new_flow["frame_width"]:
@@ -1524,7 +1532,7 @@ class IS1101Test(GenericTest):
                         if self.flow["media_type"] != new_flow["media_type"]:
                             return test.FAIL("Different media_type")
                     if item == "urn:x-nmos:cap:format:sample_rate":
-                        if self.flow["sample_rate"] != new_flow["sample_rate"]:
+                        if self.rates_differ(self.flow["sample_rate"], new_flow["sample_rate"]):
                             return test.FAIL("Different sample_rate")
                     if item == "urn:x-nmos:cap:format:channel_count":
                         if len(source["channels"]) != len(new_source["channels"]):
@@ -1714,7 +1722,7 @@ class IS1101Test(GenericTest):
                         if self.flow["media_type"] != new_flow["media_type"]:
                             return test.FAIL("Different media_type")
                     if item == "urn:x-nmos:cap:format:grain_rate":
-                        if self.flow["grain_rate"] != new_flow["grain_rate"]:
+                        if self.rates_differ(self.flow["grain_rate"], new_flow["grain_rate"]):
                             return test.FAIL("Different grain_rate")
                     if item == "urn:x-nmos:cap:format:frame_width":
                         if self.flow["frame_width"] != new_flow["frame_width"]:
@@ -1906,7 +1914,7 @@ class IS1101Test(GenericTest):
                         if self.flow["media_type"] != new_flow["media_type"]:
                             return test.FAIL("Different media_type")
                     if item == "urn:x-nmos:cap:format:sample_rate":
-                        if self.flow["sample_rate"] != new_flow["sample_rate"]:
+                        if self.rates_differ(self.flow["sample_rate"], new_flow["sample_rate"]):
                             return test.FAIL("Different sample_rate")
                     if item == "urn:x-nmos:cap:format:channel_count":
                         if len(source["channels"]) != len(new_source["channels"]):
@@ -2560,9 +2568,9 @@ class IS1101Test(GenericTest):
                 except KeyError as e:
                     return test.FAIL("Unable to find expected key: {}".format(e))
 
-                if grain_rate != self.get_another_grain_rate(
+                if self.rates_differ(grain_rate, self.get_another_grain_rate(
                     self.flow_grain_rate[sender_id]
-                ):
+                )):
                     return test.FAIL(
                         "The flow_grain_rate does not match the constraint"
                     )
@@ -2940,9 +2948,9 @@ class IS1101Test(GenericTest):
                     return test.FAIL("Non-JSON response returned from Node API")
                 except KeyError as e:
                     return test.FAIL("Unable to find expected key: {}".format(e))
-                if sample_rate != self.get_another_sample_rate(
+                if self.rates_differ(sample_rate, self.get_another_sample_rate(
                     self.flow_sample_rate[sender_id]
-                ):
+                )):
                     return test.FAIL(
                         "The flow_grain_rate does not match the constraint"
                     )
