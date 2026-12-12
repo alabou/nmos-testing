@@ -2719,7 +2719,7 @@ class IS1101Test(GenericTest):
                     )
                 if response.status_code == 422:
                     do_not_accept_constraint = True
-                    print("Device does not accept grain_rate constraint")
+                    print("Device does not accept sample_rate constraint")
                 else:
                     do_not_accept_constraint = False
 
@@ -2952,7 +2952,7 @@ class IS1101Test(GenericTest):
                     self.flow_sample_rate[sender_id]
                 )):
                     return test.FAIL(
-                        "The flow_grain_rate does not match the constraint"
+                        "The flow_sample_rate does not match the constraint"
                     )
                 valid, response = self.do_request(
                     "DELETE",
