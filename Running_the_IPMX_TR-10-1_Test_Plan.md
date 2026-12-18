@@ -470,6 +470,7 @@ These tests verify that your Device Under Test (DuT) correctly implements the NM
             - Additionally, when testing compliance for the IPMX JPEG XS TDC Profile Mode Redo Phase one "Follow the manual tests described in TP-1 sections 14", more specifically section 14.3.1, with a reference Sender configured for the IPMX JPEG XS TDC Profile Mode.
 
     - H.264
+        #### BCP-006-02
         - Activate the Senders of the DuT, each one using a configuration from the `cfg` directory for an H.264 video stream.
 
         - Test the Senders of the DuT:
@@ -488,8 +489,24 @@ These tests verify that your Device Under Test (DuT) correctly implements the NM
         - Results are sorted with FAILED tests printed last
         - Review output for any failures (some may be expected per test plan)
 
-    - H.265 / HEVC
-        - Activate the Senders of the DuT, each one using a configuration from the `cfg` directory for an H.265 video stream.
+        #### SDP Transport File and Capabilities
+
+        - Run the test of section 5 "SDP Validation Tests" with the DuT Sender or a reference Sender configured for the IPMX H.264 Profile.
+
+        #### TR-10-15 Part 3
+
+        - Test the Senders of the DuT:
+
+            - Redo Phase one "For TP-1 sections 13" PCAP and SDP files capture with the DuT Sender configured for the IPMX H.264 Profile.
+                - Rerun the scripts that validate the PCAP and SDP files and verify the script results and the perform visual inspection.
+
+        - Test the Receivers of the DuT:
+
+            - Redo Phase one "Follow the manual tests described in TP-1 sections 14", more specifically section 14.3.1, with a reference Sender configured for the IPMX H.264 Profile.
+
+    - HEVC and HEVC 4:4:4 Profile Mode
+        #### BCP-006-03
+        - Activate the Senders of the DuT, each one using a configuration from the `cfg` directory for an HEVC video stream.
 
         - Test the Senders of the DuT:
         ```batch
@@ -498,7 +515,7 @@ These tests verify that your Device Under Test (DuT) correctly implements the NM
         - Results are sorted with FAILED tests printed last
         - Review output for any failures (some may be expected per test plan)
 
-        - Activate reference or preferred Senders, each one using a configuration from the `cfg` directory for an H.265 video stream and have the Receivers of the DuT subscribe to the streams.
+        - Activate reference or preferred Senders, each one using a configuration from the `cfg` directory for an HEVC video stream and have the Receivers of the DuT subscribe to the streams.
 
         - Test the Receivers of the DuT:
         ```batch
@@ -507,6 +524,24 @@ These tests verify that your Device Under Test (DuT) correctly implements the NM
         - Results are sorted with FAILED tests printed last
         - Review output for any failures (some may be expected per test plan)
 
+        #### SDP Transport File and Capabilities
+
+        - Run the test of section 5 "SDP Validation Tests" with the DuT Sender or a reference Sender configured for the IPMX HEVC Profile.
+        - Additionally, when testing compliance for the IPMX HEVC 4:4:4 Profile Mode run the test of section 5 "SDP Validation Tests" with the DuT Sender or a reference Sender configured for the IPMX HEVC 4:4:4 Profile Mode.
+
+        #### TR-10-15 Part 2
+
+        - Test the Senders of the DuT:
+
+            - Redo Phase one "For TP-1 sections 13" PCAP and SDP files capture with the DuT Sender configured for the IPMX HEVC Profile.
+                - Rerun the scripts that validate the PCAP and SDP files and verify the script results and the perform visual inspection.
+            - Additionally, when testing compliance for the IPMX HEVC 4:4:4 Profile Mode redo Phase one "For TP-1 sections 13" PCAP and SDP files capture with the DuT Sender configured for the IPMX HEVC 4:4:4 Profile Mode.
+                - Rerun the scripts that validate the PCAP and SDP files using the --444 command line option, and verify the script results and the perform visual inspection.
+
+        - Test the Receivers of the DuT:
+
+            - Redo Phase one "Follow the manual tests described in TP-1 sections 14", more specifically section 14.3.1, with a reference Sender configured for the IPMX HEVC Profile.
+            - Additionally, when testing compliance for the IPMX HEVC 4:4:4 Profile Mode Redo Phase one "Follow the manual tests described in TP-1 sections 14", more specifically section 14.3.1, with a reference Sender configured for the IPMX HEVC 4:4:4 Profile Mode.
 
 9. **HKEP Capability Tests**
 
